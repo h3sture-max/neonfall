@@ -24,3 +24,12 @@
   .profile-grid { grid-template-columns: repeat(2, 1fr); }
   .profile-cols { grid-template-columns: 1fr; }
 }
+.chart-area { position: relative; }
+.chart-card.table-mode .chart-area { display: none; }
+.chart-tip { position: absolute; left: 0; top: 0; pointer-events: none; background: var(--bg-2); border: 1px solid var(--line-strong); border-radius: 6px; padding: 4px 8px; font-size: 12px; white-space: nowrap; color: var(--text); }
+.chart-tip b { font-family: var(--mono); }
+.charts-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+.charts-row .chart-card { padding: 14px; }
+.charts-row canvas { height: 170px; }
+.section-title { margin: 22px 0 10px; }
+@media (max-width: 960px) { .charts-row { grid-template-columns: 1fr; } }

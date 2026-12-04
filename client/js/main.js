@@ -13,6 +13,8 @@ import { initMatchmaking, renderRankCard } from './multiplayer/matchmaking.js';
 import { VersusClient } from './multiplayer/synchronization.js';
 import { initAuth, renderUserBox } from './ui/auth.js';
 import { loadMe, auth } from './net/api.js';
+import { renderProfile, initFriendNotifications } from './ui/profile.js';
+import { initLeaderboard, renderLeaderboard } from './ui/leaderboard.js';
 
 applyVisuals();
 onSettingsChange(applyVisuals);
@@ -71,6 +73,8 @@ registerScreen('menu');
 registerScreen('settings', { enter: renderSettings });
 registerScreen('solo', { enter: renderSoloMenu });
 registerScreen('play');
+registerScreen('profile', { enter: (id) => renderProfile(id) });
+registerScreen('leaderboard', { enter: renderLeaderboard });
 registerScreen('ranked', { enter: renderRankCard });
 registerScreen('auth', { enter: () => auth.user && go('menu') });
 registerScreen('lobby', { enter: refreshRoomList });
@@ -116,6 +120,8 @@ initReplayControls();
 initLobby();
 initMatchmaking();
 initAuth();
+initLeaderboard();
+initFriendNotifications();
 
 // Audio may only start after a user gesture
 window.addEventListener('pointerdown', () => { unlockAudio(); startMusic(); }, { once: true });
