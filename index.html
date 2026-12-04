@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NEONFALL — Competitive Block Puzzle</title>
+  <meta name="description" content="Online competitive block puzzle game: 40 lines, blitz, survival, real-time versus, ranked." />
+  <link rel="icon" href="/client/assets/images/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/client/css/main.css" />
+  <link rel="stylesheet" href="/client/css/menu.css" />
+  <link rel="stylesheet" href="/client/css/game.css" />
+  <link rel="stylesheet" href="/client/css/profile.css" />
+  <link rel="stylesheet" href="/client/css/animation.css" />
+</head>
+<body>
+  <div id="bg-grid" aria-hidden="true"></div>
+
+  <header id="topbar">
+    <a href="#/menu" class="logo" aria-label="NEONFALL home">
+      <span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="logo-text">NEON<b>FALL</b></span>
+    </a>
+    <div class="topbar-right">
+      <span id="online-count" class="online-pill" title="접속자 수">● <span>0</span> online</span>
+      <span id="conn-status" class="conn-pill" data-state="offline">OFFLINE</span>
+      <div id="user-box"></div>
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- MAIN MENU -->
+    <section id="screen-menu" class="screen" data-screen="menu">
+      <div class="menu-grid">
+        <button class="menu-tile tile-play" data-go="play">
+          <span class="tile-title">PLAY</span><span class="tile-sub">빠른 대전 · 비슷한 실력의 상대와 1:1</span>
+        </button>
+        <button class="menu-tile tile-solo" data-go="solo">
+          <span class="tile-title">SOLO</span><span class="tile-sub">40 LINES · BLITZ · SURVIVAL · CUSTOM</span>
+        </button>
+        <button class="menu-tile tile-multi" data-go="lobby">
+          <span class="tile-title">MULTIPLAYER</span><span class="tile-sub">방 만들기 · 최대 10인 · 팀전 · 관전</span>
+        </button>
+        <button class="menu-tile tile-ranked" data-go="ranked">
+          <span class="tile-title">RANKED</span><span class="tile-sub">Glicko-2 레이팅 · 시즌 랭크</span>
+        </button>
+        <button class="menu-tile tile-small" data-go="leaderboard">
+          <span class="tile-title">LEADERBOARD</span><span class="tile-sub">글로벌 순위</span>
+        </button>
+        <button class="menu-tile tile-small" data-go="profile">
+          <span class="tile-title">PROFILE</span><span class="tile-sub">통계 · 리플레이 · 친구</span>
+        </button>
+        <button class="menu-tile tile-small" data-go="settings">
+          <span class="tile-title">SETTINGS</span><span class="tile-sub">조작 · 핸들링 · 화면 · 사운드</span>
+        </button>
+      </div>
+      <p class="menu-hint">← → 이동 · ↓ 소프트 드롭 · Space 하드 드롭 · Z/X 회전 · A 180° · C 홀드 · Esc 일시정지</p>
+    </section>
+
+    <!-- QUICK PLAY (casual matchmaking) -->
+    <section id="screen-play" class="screen" data-screen="play">
+      <div class="page">
+        <div class="page-head"><button class="btn-back" data-go="menu">← BACK</button><h1>QUICK PLAY</h1></div>
+        <div class="queue-card card" id="casual-queue">
+          <p class="muted">비슷한 실력의 상대를 자동으로 찾아 1:1 대전을 시작합니다. 레이팅에는 영향이 없습니다.</p>
+          <div class="queue-status" id="casual-status">대기 중이 아닙니다.</div>
+          <div class="row gap">
+            <button class="btn btn-primary" id="casual-find">상대 찾기</button>
+            <button class="btn" id="casual-cancel" disabled>취소</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOLO -->
+    <section id="screen-solo" class="screen" data-screen="solo">
+      <div class="page">
+        <div class="page-head"><button class="btn-back" data-go="menu">← BACK</button><h1>SOLO</h1></div>
+        <div class="solo-grid" id="solo-grid"></div>
+        <div class="card custom-card" id="custom-card">
+          <h2>CUSTOM 규칙</h2>
+          <form id="custom-form" class="form-grid">
+            <label>중력 (G, 칸/프레임)<input type="number" name="gravity" step="0.005" min="0" max="20" value="0.02" /></label>
+            <label>중력 증가량 (프레임당)<input type="number" name="gravityIncrease" step="0.00001" min="0" max="0.01" value="0" /></label>
+            <label>Lock Delay (프레임)<input type="number" name="lockDelay" min="1" max="300" value="30" /></label>
+            <label>최대 Lock 리셋 횟수<input type="number" name="maxLockResets" min="0" max="100" value="15" /></label>
+            <label>목표 줄 수 (0 = 없음)<input type="number" name="lineGoal" min="0" max="1000" value="0" /></label>
+            <label>제한 시간 초 (0 = 없음)<input type="number" name="timeLimitSec" min="0" max="3600" value="0" /></label>
+            <label class="check"><input type="checkbox" name="hold" checked /> 홀드 사용</label>
+            <label class="check"><input type="checkbox" name="survivalGarbage" /> 상승하는 쓰레기 줄</label>
+            <label class="check"><input type="checkbox" name="lockOut" /> Lock Out 규칙</label>
+            <label class="check"><input type="checkbox" name="useHandling" /> 이 게임에서만 DAS/ARR 변경</label>
+            <label>DAS (프레임)<input type="number" name="das" step="0.5" min="1" max="20" value="10" /></label>
+            <label>ARR (프레임)<input type="number" name="arr" step="0.5" min="0" max="5" value="2" /></label>
+            <button type="submit" class="btn btn-primary span-2">CUSTOM 시작</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME -->
+    <section id="screen-game" class="screen" data-screen="game">
+      <div class="game-top">
+        <span id="game-mode-label" class="game-mode-label">40 LINES</span>
+        <span id="game-sub-label" class="muted"></span>
+        <span class="spacer"></span>
+        <button class="btn btn-small" id="game-retry" title="R">RETRY</button>
+        <button class="btn btn-small" id="game-quit">QUIT</button>
+      </div>
+      <div class="game-layout" id="game-layout">
+        <div class="opponents" id="opp-left"></div>
+        <div class="player-area" id="player-area">
+          <div class="side side-left">
+            <div class="panel-label">HOLD</div>
+            <canvas id="hold-canvas"></canvas>
+            <div class="player-card" id="player-card"></div>
+            <div class="action-texts" id="action-texts"></div>
+          </div>
+          <div class="board-wrap" id="board-wrap">
+            <canvas id="board-canvas"></canvas>
+            <div class="board-overlay" id="board-overlay"></div>
+          </div>
+          <div class="side side-right">
+            <div class="panel-label">NEXT</div>
+            <canvas id="next-canvas"></canvas>
+            <dl class="stats-list" id="stats-list"></dl>
+          </div>
+        </div>
+        <div class="opponents" id="opp-right"></div>
+      </div>
+      <div class="replay-bar hidden" id="replay-bar">
+        <button class="btn btn-small" data-rp="restart" title="처음부터">⏮</button>
+        <button class="btn btn-small" data-rp="back" title="5초 뒤로">-5s</button>
+        <button class="btn btn-small btn-primary" data-rp="toggle" id="rp-toggle">❚❚</button>
+        <button class="btn btn-small" data-rp="fwd" title="5초 앞으로">+5s</button>
+        <select id="rp-speed" aria-label="재생 속도">
+          <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option>
+          <option value="2">2×</option><option value="4">4×</option>
+        </select>
+        <input type="range" id="rp-seek" min="0" max="100" value="0" aria-label="탐색" />
+        <span id="rp-time" class="mono">0:00 / 0:00</span>
+        <select id="rp-player" aria-label="시점"></select>
+      </div>
+      <div class="room-chat-float hidden" id="game-chat"></div>
+    </section>
+
+    <!-- LOBBY -->
+    <section id="screen-lobby" class="screen" data-screen="lobby">
+      <div class="page">
+        <div class="page-head"><button class="btn-back" data-go="menu">← BACK</button><h1>MULTIPLAYER</h1></div>
+        <div class="lobby-layout">
+          <div class="card">
+            <div class="row between"><h2>공개 방 목록</h2><button class="btn btn-small" id="room-refresh">새로고침</button></div>
+            <div id="room-list" class="room-list"></div>
+            <form id="join-code-form" class="row gap mt">
+              <input type="text" name="code" placeholder="방 코드 (예: K7Q2XA)" maxlength="8" autocomplete="off" required />
+              <input type="password" name="password" placeholder="비밀번호 (선택)" maxlength="32" autocomplete="off" />
+              <button class="btn" type="submit">코드로 참가</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>방 만들기</h2>
+            <form id="create-room-form" class="form-grid">
+              <label class="span-2">방 이름<input type="text" name="name" maxlength="32" required /></label>
+              <label>최대 인원
+                <select name="maxPlayers"><option>2</option><option>4</option><option selected>6</option><option>8</option><option>10</option></select>
+              </label>
+              <label>모드
+                <select name="teamMode"><option value="ffa">개인전 (FFA)</option><option value="teams">팀 대전</option></select>
+              </label>
+              <label class="check"><input type="checkbox" name="isPrivate" /> 비공개 방 (목록에 숨김)</label>
+              <label>비밀번호 (선택)<input type="password" name="password" maxlength="32" autocomplete="new-password" /></label>
+              <button type="submit" class="btn btn-primary span-2">방 만들기</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROOM -->
+    <section id="screen-room" class="screen" data-screen="room">
+      <div class="page">
+        <div class="page-head">
+          <button class="btn-back" id="room-leave">← LEAVE</button>
+          <h1 id="room-title">ROOM</h1>
+          <span class="room-code" id="room-code" title="클릭하여 복사"></span>
+        </div>
+        <div class="room-layout">
+          <div class="card">
+            <div class="row between"><h2>플레이어 <span id="room-count" class="muted"></span></h2>
+              <div class="row gap">
+                <button class="btn btn-small" id="room-spectate">관전으로 전환</button>
+                <button class="btn btn-small" id="room-invite">친구 초대</button>
+              </div>
+            </div>
+            <div id="room-players" class="room-players"></div>
+            <h3 class="mt">관전자</h3>
+            <div id="room-spectators" class="muted small"></div>
+            <div class="row gap mt" id="room-host-controls">
+              <button class="btn btn-primary" id="room-start">게임 시작</button>
+            </div>
+            <div class="room-settings mt" id="room-settings"></div>
+            <div id="room-results" class="room-results"></div>
+          </div>
+          <div class="card chat-card">
+            <h2>채팅</h2>
+            <div id="room-chat" class="chat-log" aria-live="polite"></div>
+            <form id="room-chat-form" class="row gap">
+              <input type="text" name="msg" maxlength="200" placeholder="메시지 입력…" autocomplete="off" />
+              <button class="btn" type="submit">전송</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RANKED -->
+    <section id="screen-ranked" class="screen" data-screen="ranked">
+      <div class="page">
+        <div class="page-head"><button class="btn-back" data-go="menu">← BACK</button><h1>RANKED</h1></div>
+        <div class="ranked-layout">
+          <div class="card rank-card" id="rank-card"></div>
+          <div class="card queue-card">
+            <h2>랭크 매치</h2>
+            <p class="muted">레이팅이 비슷한 상대와 1:1 대전합니다. 대기 시간이 길어질수록 탐색 범위가 넓어집니다.</p>
+            <div class="queue-status" id="ranked-status">대기 중이 아닙니다.</div>
+            <div class="row gap">
+              <button class="btn btn-primary" id="ranked-find">매치 찾기</button>
+              <button class="btn" id="ranked-cancel" disabled>취소</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEADERBOARD -->
+    <section id="screen-leaderboard" class="screen" data-screen="leaderboard">
+      <div class="page">
+        <div class="page-head"><button class="btn-back" data-go="menu">← BACK</button><h1>LEADERBOARD</h1></div>
+        <div class="tabs" id="lb-tabs">
+          <button data-lb="ranked" class="active">RANKED</button>
+          <button data-lb="sprint">40 LINES</button>
+          <button data-lb="blitz">BLITZ</button>
+          <button data-lb="survival">SURVIVAL</button>
+        </div>
+        <div class="card"><div id="lb-season" class="muted small"></div><table class="table" id="lb-table"></table></div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="screen-profile" class="screen" data-screen="profile">
+      <div class="page" id="profile-page"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="screen-settings" class="screen" data-screen="settings">
+      <div class="page">
+        <div class="page-head"><button class="btn-back" data-go="menu">← BACK</button><h1>SETTINGS</h1></div>
+        <div id="settings-root" class="settings-root"></div>
+      </div>
+    </section>
+
+    <!-- AUTH -->
+    <section id="screen-auth" class="screen" data-screen="auth">
+      <div class="page narrow">
+        <div class="page-head"><button class="btn-back" data-go="menu">← BACK</button><h1 id="auth-title">LOGIN</h1></div>
+        <div class="card">
+          <div class="tabs" id="auth-tabs">
+            <button data-auth="login" class="active">로그인</button>
+            <button data-auth="register">회원가입</button>
+          </div>
+          <form id="auth-form" class="form-col">
+            <label>아이디<input name="username" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" required /></label>
+            <label class="reg-only">닉네임<input name="nickname" maxlength="20" autocomplete="nickname" /></label>
+            <label>비밀번호<input name="password" type="password" minlength="8" maxlength="72" autocomplete="current-password" required /></label>
+            <div class="form-error" id="auth-error" role="alert"></div>
+            <button class="btn btn-primary" type="submit" id="auth-submit">로그인</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" aria-live="polite"></div>
+
+  <script type="module" src="/client/js/main.js"></script>
+</body>
+</html>

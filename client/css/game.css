@@ -1,0 +1,68 @@
+/* ===== Game screen ===== */
+#screen-game.active { display: flex; flex-direction: column; height: calc(100vh - 56px); overflow: hidden; }
+.game-top { display: flex; align-items: center; gap: 12px; padding: 10px 20px; }
+.game-mode-label { font-weight: 900; letter-spacing: 0.16em; color: var(--accent); }
+.game-layout { flex: 1; display: flex; align-items: center; justify-content: center; gap: 22px; padding: 0 16px 16px; min-height: 0; }
+.player-area { display: flex; align-items: flex-start; gap: 12px; }
+.side { display: flex; flex-direction: column; gap: 8px; width: 132px; }
+.side-left { align-items: flex-end; }
+.panel-label { font-size: 12px; font-weight: 900; letter-spacing: 0.2em; color: var(--muted); }
+#hold-canvas, #next-canvas { background: rgba(5, 7, 13, 0.7); border: 1px solid var(--line); border-radius: 6px; }
+.board-wrap { position: relative; will-change: transform; }
+.board-wrap canvas { display: block; }
+.board-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.board-overlay > * { pointer-events: auto; }
+.countdown { font-size: 90px; font-weight: 900; color: #fff; text-shadow: 0 0 30px var(--accent); animation: count-pop 0.9s ease-out; }
+.overlay-panel { background: rgba(10, 13, 22, 0.94); border: 1px solid var(--line-strong); border-radius: 12px; padding: 22px; text-align: center; min-width: 230px; max-width: 92%; }
+.overlay-panel h2 { font-size: 26px; color: #fff; margin-bottom: 6px; }
+.overlay-panel .big { font-family: var(--mono); font-size: 34px; color: var(--accent); margin: 8px 0; }
+.overlay-panel .btns { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.overlay-panel dl { display: grid; grid-template-columns: auto auto; gap: 4px 14px; text-align: left; font-size: 13px; margin: 10px 0 0; }
+.overlay-panel dt { color: var(--muted); }
+.overlay-panel dd { margin: 0; font-family: var(--mono); text-align: right; }
+.result-win h2 { color: var(--good); }
+.result-lose h2 { color: var(--bad); }
+
+.stats-list { margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.stats-list div { display: flex; flex-direction: column; }
+.stats-list dt { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; color: var(--muted); }
+.stats-list dd { margin: 0; font-family: var(--mono); font-size: 20px; font-weight: 700; }
+.stats-list .primary dd { font-size: 26px; color: var(--accent); }
+
+.player-card { width: 100%; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; margin-top: 10px; text-align: right; }
+.player-card .pname { font-weight: 800; font-size: 15px; max-width: 132px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player-card .prating { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.action-texts { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; margin-top: 16px; min-height: 160px; }
+.action-text { font-weight: 900; letter-spacing: 0.06em; text-align: right; animation: action-pop 1.6s ease-out forwards; font-size: 15px; }
+.action-spin { color: #d18bff; font-size: 18px; text-shadow: 0 0 12px rgba(209, 139, 255, 0.7); }
+.action-quad { color: var(--accent); font-size: 18px; text-shadow: 0 0 12px rgba(94, 240, 255, 0.6); }
+.action-clear { color: #cfd6ff; }
+.action-b2b { color: var(--accent-3); }
+.action-combo { color: var(--accent-2); }
+.action-attack { color: #ff8a5c; font-family: var(--mono); }
+.action-level { color: var(--good); }
+.board-banner { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); font-size: 34px; font-weight: 900; letter-spacing: 0.1em; white-space: nowrap; pointer-events: none; z-index: 3; animation: banner 2s ease-out forwards; }
+.banner-pc { color: var(--accent-3); text-shadow: 0 0 20px var(--accent-3), 0 0 40px var(--accent-2); }
+.banner-ko { color: var(--bad); text-shadow: 0 0 20px var(--bad); }
+
+/* ===== Opponents ===== */
+.opponents { display: grid; gap: 10px; align-content: center; }
+.opponents:empty { display: none; }
+.opponents.cols-2 { grid-template-columns: repeat(2, auto); }
+.opponents.cols-3 { grid-template-columns: repeat(3, auto); }
+.opp { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+.opp.duel { flex-direction: row; align-items: flex-start; cursor: default; gap: 10px; }
+.opp.duel .opp-side { display: flex; flex-direction: column; gap: 8px; width: 110px; }
+.opp-name { font-weight: 800; font-size: 13px; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.opp-stats { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.opp.dead canvas { filter: grayscale(1) brightness(0.6); }
+.opp .ko-tag { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); font-weight: 900; color: var(--bad); font-size: 22px; text-shadow: 0 0 10px #000; }
+.opp.targeted .opp-name { color: var(--accent-2); }
+.opp.targeted .opp-name::before { content: '◎ '; }
+.opp.disconnected .opp-name::after { content: ' (연결 끊김)'; color: var(--bad); font-weight: 400; }
+.opp .team-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+.room-chat-float { position: fixed; left: 14px; bottom: 14px; width: 280px; max-height: 180px; overflow-y: auto; font-size: 13px; background: rgba(10, 13, 22, 0.7); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+
+/* ===== Replay bar ===== */
+.replay-bar { display: flex; align-items: center; gap: 8px; padding: 10px 20px; border-top: 1px solid var(--line); background: rgba(10, 13, 22, 0.9); }
+.replay-bar input[type="range"] { flex: 1; }
