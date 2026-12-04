@@ -156,6 +156,10 @@ sudo cp deploy/neonfall.service /etc/systemd/system/ && sudo systemctl daemon-re
 
 ## C. PaaS (Render / Railway / Fly.io 등)
 
+**Render는 버튼 한 번으로 됩니다.** 저장소에 `render.yaml` 이 있어서
+[Deploy to Render](https://render.com/deploy?repo=https://github.com/h3sture-max/neonfall) 를 누르면 웹 서비스와 PostgreSQL이 함께 만들어지고 아래 설정이 자동으로 채워집니다.
+(비공개 저장소라면 Render에서 GitHub 계정을 연결하고 이 저장소 접근을 허용해야 합니다.)
+
 PaaS는 HTTPS 인증서와 WebSocket 프록시를 플랫폼이 대신 처리해 주므로 nginx가 필요 없습니다.
 "관리형 PostgreSQL"을 함께 만들고 그 연결 문자열을 `DATABASE_URL` 로 넣으면 됩니다.
 
@@ -171,6 +175,12 @@ Dockerfile을 인식하는 플랫폼(Fly.io, Railway 등)은 저장소의 `Docke
 WebSocket 지원이 꺼져 있는 플랫폼이라도 Socket.IO가 HTTP 롱폴링으로 자동 전환되어 동작하지만, 지연이 커지므로 WebSocket을 지원하는 플랜을 권장합니다.
 
 ---
+
+## D. 싱글 플레이 전용 정적 사이트 (GitHub Pages)
+
+`.github/workflows/pages.yml` 이 `master` 에 push될 때마다 `npm run build:static` 결과(`dist/`)를 GitHub Pages에 올립니다.
+이 빌드는 `client/js/config.js` 를 `offline: true` 로 바꿔서, 서버 연결을 시도하지 않고 온라인 메뉴는 잠금 표시와 안내만 보여 줍니다.
+저장소 Settings → Pages 의 Source가 **GitHub Actions** 로 되어 있어야 합니다.
 
 ## 배포 후 점검 목록
 

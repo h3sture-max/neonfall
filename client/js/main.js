@@ -15,6 +15,8 @@ import { initAuth, renderUserBox } from './ui/auth.js';
 import { loadMe, auth } from './net/api.js';
 import { renderProfile, initFriendNotifications } from './ui/profile.js';
 import { initLeaderboard, renderLeaderboard } from './ui/leaderboard.js';
+import { CONFIG } from './config.js';
+import { initOfflineMode, ONLINE_SCREENS, showOnlineOnly } from './ui/offline.js';
 
 applyVisuals();
 onSettingsChange(applyVisuals);
@@ -69,16 +71,20 @@ net.on('room:result', (r) => {
 });
 
 // ---------- screens ----------
-registerScreen('menu');
-registerScreen('settings', { enter: renderSettings });
-registerScreen('solo', { enter: renderSoloMenu });
-registerScreen('play');
-registerScreen('profile', { enter: (id) => renderProfile(id) });
-registerScreen('leaderboard', { enter: renderLeaderboard });
-registerScreen('ranked', { enter: renderRankCard });
-registerScreen('auth', { enter: () => auth.user && go('menu') });
-registerScreen('lobby', { enter: refreshRoomList });
-registerScreen('room', {
+// In the static (offline) build, screens that need the server only explain that and go back.
+const screen = (name, opts) => registerScreen(name, CONFIG.offline && ONLINE_SCREENS.includes(name)
+  ? { enter: () => { go('menu'); showOnlineOnly(); } }
+  : opts);
+screen('menu');
+screen('settings', { enter: renderSettings });
+screen('solo', { enter: renderSoloMenu });
+screen('play');
+screen('profile', { enter: (id) => renderProfile(id) });
+screen('leaderboard', { enter: renderLeaderboard });
+screen('ranked', { enter: renderRankCard });
+screen('auth', { enter: () => auth.user && go('menu') });
+screen('lobby', { enter: refreshRoomList });
+screen('room', {
   enter: (code) => enterRoom(code),
   canLeave: async (target) => {
     if (target === 'game' || !roomState.room) return true;
@@ -127,9 +133,13 @@ initFriendNotifications();
 window.addEventListener('pointerdown', () => { unlockAudio(); startMusic(); }, { once: true });
 window.addEventListener('keydown', () => { unlockAudio(); startMusic(); }, { once: true });
 
-await loadMe();
-renderUserBox();
-connect();
-net.on('session', () => renderUserBox());
+if (CONFIG.offline) {
+  initOfflineMode();
+} else {
+  await loadMe();
+  renderUserBox();
+  connect();
+  net.on('session', () => renderUserBox());
+}
 startRouter();
 window.addEventListener('unhandledrejection', (e) => toast(e.reason?.message || '오류가 발생했습니다.', { type: 'error' }));

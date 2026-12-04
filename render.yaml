@@ -1,0 +1,29 @@
+# Render Blueprint: one click creates the game server + a PostgreSQL database.
+# Deploy: https://render.com/deploy?repo=https://github.com/h3sture-max/neonfall
+services:
+  - type: web
+    name: neonfall
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npx prisma generate
+    startCommand: npx prisma migrate deploy && node server/server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: NODE_VERSION
+        value: "22"
+      - key: JWT_SECRET
+        generateValue: true # Render generates a random secret once
+      - key: DATABASE_URL
+        fromDatabase:
+          name: neonfall-db
+          property: connectionString
+
+databases:
+  - name: neonfall-db
+    plan: free
+    databaseName: neonfall
+    user: neonfall

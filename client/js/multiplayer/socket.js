@@ -1,5 +1,5 @@
 // Socket.IO connection, identity (guest or logged in), latency, online count.
-import { io } from '/socket.io/socket.io.esm.min.js';
+import { CONFIG } from '../config.js';
 import { getSettings, onSettingsChange } from '../utils/storage.js';
 
 const GUEST_KEY = 'nf.guestToken';
@@ -62,12 +62,32 @@ async function measureRtt() {
   if (samples.length) net.rtt = Math.min(...samples);
 }
 
-export function connect() {
+// The Socket.IO client is served by our own server; load it lazily so the page
+// still starts (single-player) when the server is unreachable.
+let ioPromise = null;
+function loadIo() {
+  ioPromise ??= import('/socket.io/socket.io.esm.min.js').then((m) => m.io).catch((e) => {
+    ioPromise = null;
+    throw e;
+  });
+  return ioPromise;
+}
+
+export async function connect() {
+  if (CONFIG.offline) return null;
+  setStatus('connecting');
+  let io;
+  try {
+    io = await loadIo();
+  } catch {
+    setStatus('offline');
+    return null;
+  }
+  // tear down after the await so overlapping connect() calls never leave two sockets alive
   if (net.socket) {
     net.socket.removeAllListeners();
     net.socket.disconnect();
   }
-  setStatus('connecting');
   const socket = io({
     auth: { guestToken: sessionStorage.getItem(GUEST_KEY) || undefined },
     transports: ['websocket', 'polling'],

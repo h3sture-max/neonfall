@@ -82,7 +82,7 @@ export function confirmDialog(title, text) {
 
 export function avatarImg(user, cls = '') {
   const img = h('img.avatar', { class: `avatar ${cls}`, alt: '', loading: 'lazy' });
-  img.src = user && user.id && user.hasAvatar ? `/api/users/${encodeURIComponent(user.id)}/avatar?v=${user.avatarVersion || 0}` : '/client/assets/images/avatar.svg';
+  img.src = user && user.id && user.hasAvatar ? `/api/users/${encodeURIComponent(user.id)}/avatar?v=${user.avatarVersion || 0}` : 'client/assets/images/avatar.svg';
   return img;
 }
 

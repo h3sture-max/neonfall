@@ -11,6 +11,23 @@ HTML5 Canvas + 순수 JavaScript(ES Modules) 클라이언트와 Node.js(Express 
 - **입력 기반 리플레이**: 재생/일시정지/배속/±5초/처음부터/시점 전환
 - 키 변경, DAS/ARR/SDF, 음량·효과 설정(브라우저에 저장)
 
+## 🌐 웹사이트
+
+| 버전 | 주소 | 기능 |
+|---|---|---|
+| **싱글 플레이 (GitHub Pages)** | https://h3sture-max.github.io/neonfall/ | 서버 없이 브라우저만으로 40 LINES · BLITZ · SURVIVAL · CUSTOM, 리플레이, 설정. 기록은 이 브라우저에만 저장 |
+| **온라인 전체 버전 (Render)** | 아래 버튼으로 직접 배포 | 대전 · 랭크 · 로그인 · 친구 · 리더보드 · 서버 기록 검증까지 전부 |
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/h3sture-max/neonfall)
+
+버튼을 누르면 Render가 저장소의 `render.yaml`(설계도 파일)을 읽어 **게임 서버 + PostgreSQL DB**를 한 번에 만들고,
+`JWT_SECRET` 같은 비밀값도 자동으로 무작위 생성합니다. 이삿짐센터에 "가구 배치도"를 건네면 알아서 배치해 주는 것과 같습니다.
+배포가 끝나면 `https://neonfall-xxxx.onrender.com` 같은 주소가 생깁니다.
+무료 플랜은 한동안 접속이 없으면 서버가 잠들어 첫 접속이 수십 초 걸릴 수 있고, 무료 DB에는 기간·용량 제한이 있을 수 있으니 Render 요금 안내를 확인하세요.
+
+온라인 버전 주소가 생기면 GitHub 저장소 **Settings → Secrets and variables → Actions → Variables** 에 `ONLINE_URL` 을 그 주소로 추가하세요.
+다음 배포부터 싱글 플레이 사이트의 잠긴 메뉴에 "온라인 버전 열기" 링크가 나타납니다.
+
 ---
 
 ## 1. 빠른 시작 (로컬 개발)
@@ -68,6 +85,7 @@ npm run dev
 | `npm run test:e2e` | 실제 브라우저로 랭크/FFA/팀/관전/친구/초대 시나리오 검증 (Playwright 필요) |
 | `npm run db:migrate` | 개발용 마이그레이션 (`prisma migrate dev`) |
 | `npm run db:deploy` | 운영용 마이그레이션 적용 (`prisma migrate deploy`) |
+| `npm run build:static` | 서버 없는 싱글 플레이 사이트를 `dist/` 에 생성 (GitHub Pages용, `master` push 시 자동 배포) |
 
 E2E 테스트는 Playwright와 Chromium이 있어야 합니다.
 

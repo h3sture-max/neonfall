@@ -82,3 +82,8 @@
   .lobby-layout, .room-layout, .ranked-layout, .settings-root { grid-template-columns: 1fr; }
   .menu-tile, .tile-small { grid-column: span 6; }
 }
+
+/* static single-player build: online tiles stay visible but dimmed */
+.menu-tile.locked { opacity: 0.45; filter: saturate(0.4); }
+.menu-tile.locked:hover { transform: none; box-shadow: none; }
+.menu-tile.locked .tile-title::after { content: ' 🔒'; font-size: 0.7em; }
