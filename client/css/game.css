@@ -13,7 +13,9 @@
 .board-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 .board-overlay > * { pointer-events: auto; }
 .countdown { font-size: 90px; font-weight: 900; color: #fff; text-shadow: 0 0 30px var(--accent); animation: count-pop 0.9s ease-out; }
-.overlay-panel { background: rgba(10, 13, 22, 0.94); border: 1px solid var(--line-strong); border-radius: 12px; padding: 22px; text-align: center; min-width: 230px; max-width: 92%; }
+.overlay-panel .table { font-size: 12px; margin-top: 8px; }
+.overlay-panel .table th, .overlay-panel .table td { padding: 5px 6px; white-space: nowrap; }
+.overlay-panel { max-height: 90%; overflow: auto; background: rgba(10, 13, 22, 0.94); border: 1px solid var(--line-strong); border-radius: 12px; padding: 22px; text-align: center; min-width: 230px; max-width: 92%; }
 .overlay-panel h2 { font-size: 26px; color: #fff; margin-bottom: 6px; }
 .overlay-panel .big { font-family: var(--mono); font-size: 34px; color: var(--accent); margin: 8px 0; }
 .overlay-panel .btns { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }

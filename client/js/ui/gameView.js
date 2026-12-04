@@ -45,7 +45,7 @@ export function stateFromSnapshot(snap, cache) {
     dead: !!snap.dead,
     danger: false,
     hold: snap.h || null,
-    next: snap.n || [],
+    next: typeof snap.n === 'string' ? snap.n.split('') : snap.n || [],
   };
 }
 

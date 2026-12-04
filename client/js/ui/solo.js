@@ -85,7 +85,7 @@ async function restart() {
     mode: mode.name,
     sub: modeId === 'custom' ? '사용자 정의 규칙' : '',
     hud: mode.hud,
-    player: auth.user ? { name: auth.user.nickname } : { name: 'GUEST' },
+    player: auth.user ? { name: auth.user.name } : { name: 'GUEST' },
     retry: true,
     quit: 'solo',
   });
@@ -137,7 +137,7 @@ async function onSoloEnd(game, mode, meta) {
   }
   const replayData = {
     title: `${mode.name} 리플레이`,
-    players: [{ name: auth.user?.nickname || 'GUEST', seed: game.seed, rules: game.rules, handling: game.handling, events: game.log.slice(), endFrame: game.frame }],
+    players: [{ name: auth.user?.name || 'GUEST', seed: game.seed, rules: game.rules, handling: game.handling, events: game.log.slice(), endFrame: game.frame }],
     mode: mode.id,
   };
   gameView.showPanel({
