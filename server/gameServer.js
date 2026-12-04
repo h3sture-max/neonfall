@@ -256,8 +256,13 @@ export class Match {
       })),
       duration,
     };
-    const winners = results.filter((r) => r.placement === 1).map((r) => r.id);
-    const payload = { matchId: this.id, winners, results, winningTeam: this.teamMode && alive.length ? alive[0].team : null };
+    // In team mode the whole surviving team wins, including teammates who were knocked out earlier.
+    const winningTeam = this.teamMode && alive.length ? alive[0].team : null;
+    const winners = winningTeam !== null
+      ? this.players.filter((p) => p.team === winningTeam).map((p) => p.id)
+      : results.filter((r) => r.placement === 1).map((r) => r.id);
+    for (const r of results) r.won = winners.includes(r.id);
+    const payload = { matchId: this.id, winners, results, winningTeam };
     this.io.to(this.channel).emit('game:end', payload);
     this.io.in(this.channel).socketsLeave(this.channel);
     this.onEnd?.({ ...payload, replay, match: this });

@@ -193,8 +193,9 @@ export class Room {
     for (const id of winnerIds) this.wins.set(id, (this.wins.get(id) || 0) + 1);
     const firstTo = this.settings.firstTo;
     const setWinner = [...this.wins.entries()].find(([, w]) => w >= firstTo);
-    const names = result.results.filter((r) => r.placement === 1).map((r) => r.name).join(', ');
-    this.system_(`${names} 승리!`);
+    const names = result.results.filter((r) => winnerIds.includes(r.id)).map((r) => r.name).join(', ');
+    const TEAM = ['RED', 'BLUE', 'GREEN', 'YELLOW'];
+    this.system_(result.winningTeam !== null && result.winningTeam !== undefined ? `${TEAM[result.winningTeam]} 팀 승리! (${names})` : `${names} 승리!`);
     let persisted = null;
     try {
       persisted = await this.manager.hooks.onMatchEnd?.({ room: this, result, setComplete: !!setWinner });
@@ -202,7 +203,7 @@ export class Room {
       console.error('persist match failed', e);
     }
     this.lastResults = {
-      matchId: result.matchId, replayId: persisted?.replayId || null, results: result.results,
+      matchId: result.matchId, replayId: persisted?.replayId || null, results: result.results, winningTeam: result.winningTeam ?? null,
       setWinner: setWinner ? setWinner[0] : null, wins: Object.fromEntries(this.wins), ratingChanges: persisted?.ratingChanges || null,
     };
     this.io.to(this.channel).emit('room:result', this.lastResults);

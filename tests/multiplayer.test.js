@@ -164,6 +164,20 @@ describe('Server-authoritative match', () => {
     expect(ended[0].winners.sort()).toEqual(['p0', 'p2']);
   });
 
+  it('team mode: a teammate knocked out earlier still shares the win', () => {
+    const { m, ended } = makeMatch(4, { teams: true }); // p0,p2 team 0; p1,p3 team 1
+    m.forfeit('p2');
+    m.forfeit('p1');
+    m.forfeit('p3');
+    expect(ended).toHaveLength(1);
+    expect(ended[0].winningTeam).toBe(0);
+    expect(ended[0].winners.sort()).toEqual(['p0', 'p2']);
+    const byId = Object.fromEntries(ended[0].results.map((r) => [r.id, r]));
+    expect(byId.p2.won).toBe(true);
+    expect(byId.p1.won).toBe(false);
+    expect(byId.p2.placement).toBeGreaterThan(1); // individual placement is still kept
+  });
+
   it('targeting never hits teammates and respects manual targets', () => {
     const { m } = makeMatch(4, { teams: true });
     const p0 = m.byId.get('p0');

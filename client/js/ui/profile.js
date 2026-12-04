@@ -92,6 +92,7 @@ export async function renderProfile(userId) {
 }
 
 // ---------------- friends ----------------
+let reloadFriends = null; // set while a friends card is on screen
 function friendsCard() {
   const card = h('div.card.mt', h('h2', '친구'));
   const body = h('div', '불러오는 중…');
@@ -114,21 +115,22 @@ function friendsCard() {
       clear(body);
       const row = (u, ...btns) => h('div.friend-item', h('span', { class: `status-dot ${u.online ? 'on' : ''}` }), avatarImg(u),
         h('button.link-btn.grow', { onclick: () => go('profile', u.id) }, u.name), ...btns);
-      if (f.incoming.length) body.append(h('h3.mt', '받은 요청'), f.incoming.map((u) => row(u,
+      if (f.incoming.length) body.append(h('h3.mt', '받은 요청'), ...f.incoming.map((u) => row(u,
         h('button.btn.btn-small', { onclick: () => act(api.post('/api/friends/accept', { userId: u.id })) }, '수락'),
         h('button.btn.btn-small', { onclick: () => act(api.post('/api/friends/decline', { userId: u.id })) }, '거절'))));
       body.append(h('h3.mt', `친구 ${f.friends.length}`));
       if (!f.friends.length) body.append(h('div.muted.small', '아직 친구가 없습니다.'));
-      body.append(f.friends.map((u) => row(u,
+      body.append(...f.friends.map((u) => row(u,
         u.online && roomState.room && !roomState.room.system ? h('button.btn.btn-small', { onclick: () => net.request('room:invite', { userId: u.id }).then(() => toast('초대를 보냈습니다.')).catch((e) => toast(e.message, { type: 'error' })) }, '초대') : null,
         h('button.btn.btn-small', { onclick: async () => (await confirmDialog('친구 삭제', `${u.name} 님을 친구에서 삭제할까요?`)) && act(api.del(`/api/friends/${u.id}`)) }, '삭제'))));
-      if (f.outgoing.length) body.append(h('h3.mt', '보낸 요청'), f.outgoing.map((u) => row(u, h('button.btn.btn-small', { onclick: () => act(api.del(`/api/friends/${u.id}`)) }, '취소'))));
-      if (f.blocked.length) body.append(h('h3.mt', '차단 목록'), f.blocked.map((u) => row(u, h('button.btn.btn-small', { onclick: () => act(api.del(`/api/friends/block/${u.id}`)) }, '차단 해제'))));
+      if (f.outgoing.length) body.append(h('h3.mt', '보낸 요청'), ...f.outgoing.map((u) => row(u, h('button.btn.btn-small', { onclick: () => act(api.del(`/api/friends/${u.id}`)) }, '취소'))));
+      if (f.blocked.length) body.append(h('h3.mt', '차단 목록'), ...f.blocked.map((u) => row(u, h('button.btn.btn-small', { onclick: () => act(api.del(`/api/friends/block/${u.id}`)) }, '차단 해제'))));
     } catch (e) {
       clear(body).append(e.message);
     }
   }
   load();
+  reloadFriends = () => (card.isConnected ? load() : (reloadFriends = null));
   return card;
 }
 
@@ -205,10 +207,11 @@ function uploadAvatar(f) {
 // Friend notifications (requests / accepted / presence)
 export function initFriendNotifications() {
   net.on('friend:event', (e) => {
-    if (e.type === 'request') toast(`${e.name || '누군가'} 님이 친구 요청을 보냈습니다.`, { timeout: 8000, actions: [{ label: '수락', onClick: () => api.post('/api/friends/accept', { userId: e.from }).then(() => toast('친구가 되었습니다!', { type: 'good' })) }] });
+    if (e.type === 'request') toast(`${e.name || '누군가'} 님이 친구 요청을 보냈습니다.`, { timeout: 8000, actions: [{ label: '수락', onClick: () => api.post('/api/friends/accept', { userId: e.from }).then(() => { toast('친구가 되었습니다!', { type: 'good' }); reloadFriends?.(); }).catch((err) => toast(err.message, { type: 'error' })) }] });
     if (e.type === 'accepted') toast(`${e.name || '상대'} 님이 친구 요청을 수락했습니다.`, { type: 'good' });
+    reloadFriends?.();
   });
-  net.on('friend:presence', () => { /* profile page refreshes status on open */ });
+  net.on('friend:presence', () => reloadFriends?.());
 }
 
 export { joinRoom };

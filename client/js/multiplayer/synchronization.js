@@ -3,7 +3,7 @@
 // server corrections (resync). Opponents are drawn from server snapshots.
 import { Game, FPS } from '../engine/gameState.js';
 import { GameSession } from '../core/session.js';
-import { gameView } from '../ui/gameView.js';
+import { gameView, TEAM_COLORS } from '../ui/gameView.js';
 import { net } from './socket.js';
 import { sfx } from '../utils/audio.js';
 import { h } from '../ui/dom.js';
@@ -231,7 +231,7 @@ export class VersusClient {
     this.session?.destroy();
     cancelAnimationFrame(this.raf);
     const mine = e.results.find((r) => r.id === this.me);
-    const won = mine && mine.placement === 1;
+    const won = mine && (e.winners ? e.winners.includes(this.me) : mine.placement === 1);
     if (mine) (won ? sfx.win : sfx.lose)();
     if (won) gameView.celebrate();
     this.lastEnd = e;
@@ -243,14 +243,17 @@ export class VersusClient {
     const e = this.lastEnd;
     if (!e) return;
     const mine = e.results.find((r) => r.id === this.me);
-    const won = mine && mine.placement === 1;
-    const title = !mine ? '게임 종료' : won ? 'VICTORY' : `#${mine.placement} DEFEAT`;
+    const won = mine && (e.winners ? e.winners.includes(this.me) : mine.placement === 1);
+    const teamGame = e.winningTeam !== null && e.winningTeam !== undefined;
+    const title = !mine ? '게임 종료' : won ? 'VICTORY' : teamGame ? 'DEFEAT' : `#${mine.placement} DEFEAT`;
+    const dot = (t) => (t === null || t === undefined ? null : h('span.team-dot', { style: { background: TEAM_COLORS[t] } }));
     const table = h('table.table', h('tr', h('th', '#'), h('th', '플레이어'), h('th.num', 'APM'), h('th.num', 'PPS'), h('th.num', '공격'), h('th.num', 'KO')),
-      e.results.map((r) => h('tr', { class: r.id === this.me ? 'me' : '' }, h('td', r.placement), h('td', r.name), h('td.num', r.stats.apm.toFixed(1)), h('td.num', r.stats.pps.toFixed(2)), h('td.num', r.stats.sent), h('td.num', r.kos))));
+      e.results.map((r) => h('tr', { class: r.id === this.me ? 'me' : '' }, h('td', r.placement), h('td', dot(r.team), r.name), h('td.num', r.stats.apm.toFixed(1)), h('td.num', r.stats.pps.toFixed(2)), h('td.num', r.stats.sent), h('td.num', r.kos))));
     const panel = gameView.showPanel({ title, kind: won ? 'result-win' : 'result-lose', buttons: extra.buttons || [] });
     panel.insertBefore(table, panel.querySelector('.btns'));
     if (extra.note) panel.insertBefore(h('p.muted.small', extra.note), panel.querySelector('.btns'));
     if (extra.rating) panel.insertBefore(h('div.big', extra.rating), table);
+    if (teamGame) panel.insertBefore(h('div.team-win', dot(e.winningTeam), `${['RED', 'BLUE', 'GREEN', 'YELLOW'][e.winningTeam]} 팀 승리`), table);
   }
 
   setManualTarget(id) {

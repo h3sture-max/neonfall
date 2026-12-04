@@ -68,3 +68,5 @@
 /* ===== Replay bar ===== */
 .replay-bar { display: flex; align-items: center; gap: 8px; padding: 10px 20px; border-top: 1px solid var(--line); background: rgba(10, 13, 22, 0.9); }
 .replay-bar input[type="range"] { flex: 1; }
+.team-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.overlay-panel .team-win { font-weight: 700; letter-spacing: .08em; margin: -4px 0 10px; color: var(--text); }

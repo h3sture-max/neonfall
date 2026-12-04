@@ -50,7 +50,7 @@ export async function recordMatch({ room, result }) {
         duration, playerCount: result.results.length,
         players: {
           create: result.results.map((r) => ({
-            userId: isRegistered(r.id) ? r.id : null, name: r.name, team: r.team, placement: r.placement, won: r.placement === 1,
+            userId: isRegistered(r.id) ? r.id : null, name: r.name, team: r.team, placement: r.placement, won: r.won ?? r.placement === 1,
             kos: r.kos, apm: r.stats.apm, pps: r.stats.pps, kpp: r.stats.kpp, attack: r.stats.attack, sent: r.stats.sent,
             received: r.stats.received, cancelled: r.stats.cancelled, lines: r.stats.lines, pieces: r.stats.pieces,
             maxCombo: r.stats.maxCombo, tspins: r.stats.tspins, pcs: r.stats.pcs, frames: r.stats.frames,
@@ -64,7 +64,7 @@ export async function recordMatch({ room, result }) {
     for (const r of result.results) {
       if (!isRegistered(r.id)) continue;
       const s = r.stats;
-      const won = r.placement === 1;
+      const won = r.won ?? r.placement === 1;
       await tx.gameStatistics.upsert({
         where: { userId: r.id },
         create: {
