@@ -56,7 +56,8 @@
 .opp.duel { flex-direction: row; align-items: flex-start; cursor: default; gap: 10px; }
 .opp.duel .opp-side { display: flex; flex-direction: column; gap: 8px; width: 110px; }
 .opp-name { font-weight: 800; font-size: 13px; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.opp-stats { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.opp-stats { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 0; min-width: 100%; text-align: center; }
+.opponents.cols-3 .opp-stats { font-size: 10px; letter-spacing: -0.02em; }
 .opp.dead canvas { filter: grayscale(1) brightness(0.6); }
 .opp .ko-tag { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); font-weight: 900; color: var(--bad); font-size: 22px; text-shadow: 0 0 10px #000; }
 .opp.targeted .opp-name { color: var(--accent-2); }

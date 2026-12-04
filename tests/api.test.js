@@ -184,3 +184,19 @@ describe('Friends & blocking', () => {
     expect((await b.call('GET', '/api/friends')).data.blocked).toHaveLength(1);
   });
 });
+
+describe('transport hardening', () => {
+  it('health check reports database connectivity', async () => {
+    const res = await fetch(`${base}/healthz`);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.ok).toBe(true);
+  });
+
+  it('rejects websocket handshakes from foreign origins', async () => {
+    const res = await fetch(`${base}/socket.io/?EIO=4&transport=polling`, { headers: { Origin: 'https://evil.example' } });
+    expect(res.status).toBe(403);
+    const ok = await fetch(`${base}/socket.io/?EIO=4&transport=polling`, { headers: { Origin: base } });
+    expect(ok.status).toBe(200);
+  });
+});

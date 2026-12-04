@@ -65,6 +65,15 @@ export async function createServer({ port = Number(process.env.PORT) || 3000, qu
   const io = new Server(httpServer, {
     cors: allowed.length ? { origin: allowed, credentials: true } : undefined,
     maxHttpBufferSize: 256 * 1024,
+    // Cross-site WebSocket hijacking protection: browsers always send Origin on the
+    // websocket handshake, so only accept our own host or explicitly allowed origins.
+    allowRequest: (req, cb) => {
+      const origin = req.headers.origin;
+      if (!origin) return cb(null, true); // non-browser clients (tests, tools) send no Origin
+      let ok = allowed.includes(origin);
+      try { ok = ok || new URL(origin).host === req.headers.host; } catch { ok = false; }
+      cb(ok ? null : 'origin not allowed', ok);
+    },
     pingInterval: 10_000,
     pingTimeout: 8_000,
     connectionStateRecovery: undefined,
@@ -97,6 +106,16 @@ export async function createServer({ port = Number(process.env.PORT) || 3000, qu
   app.use('/api/auth', authRouter({ onUserChanged: refreshUser }));
   app.use('/api', apiRouter({ presence, onUserChanged: refreshUser, onFriendEvent }));
   app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
+
+  // health check for load balancers / container orchestrators
+  app.get('/healthz', async (req, res) => {
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+      res.json({ ok: true, uptime: Math.round(process.uptime()), online: presence.count() });
+    } catch {
+      res.status(503).json({ ok: false });
+    }
+  });
 
   // static frontend
   app.use('/client', express.static(path.join(ROOT, 'client'), { maxAge: PROD ? '1h' : 0, index: false }));

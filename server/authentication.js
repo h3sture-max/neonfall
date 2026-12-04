@@ -16,7 +16,7 @@ const TOKEN_DAYS = 30;
 const BCRYPT_COST = process.env.NODE_ENV === 'production' ? 12 : 10;
 const USERNAME_RE = /^[A-Za-z0-9_]{3,20}$/;
 let SECRET = process.env.JWT_SECRET;
-if (!SECRET || SECRET.length < 32) {
+if (!SECRET || SECRET.length < 32 || SECRET.startsWith('change-me')) {
   if (process.env.NODE_ENV === 'production') throw new Error('JWT_SECRET (>= 32 chars) must be set in production');
   SECRET = crypto.randomBytes(48).toString('hex');
   console.warn('[auth] JWT_SECRET not set; using a temporary secret (sessions reset on restart).');

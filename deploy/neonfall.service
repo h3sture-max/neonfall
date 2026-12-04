@@ -1,0 +1,23 @@
+# systemd unit for running NEONFALL directly on a VPS (without Docker).
+# sudo cp deploy/neonfall.service /etc/systemd/system/ && sudo systemctl enable --now neonfall
+[Unit]
+Description=NEONFALL game server
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=neonfall
+WorkingDirectory=/opt/neonfall
+EnvironmentFile=/opt/neonfall/.env
+# node/npx 경로가 다르면(nvm 등) `which node` 결과로 바꾸세요.
+ExecStartPre=/usr/bin/npx prisma migrate deploy
+ExecStart=/usr/bin/node server/server.js
+Restart=always
+RestartSec=3
+# hardening
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
