@@ -6,6 +6,9 @@
   <title>NEONFALL — Competitive Block Puzzle</title>
   <meta name="description" content="Online competitive block puzzle game: 40 lines, blitz, survival, real-time versus, ranked." />
   <link rel="icon" href="client/assets/images/favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="client/assets/icons/apple-touch-icon.png" />
+  <meta name="theme-color" content="#0a0d16" />
   <link rel="stylesheet" href="client/css/main.css" />
   <link rel="stylesheet" href="client/css/menu.css" />
   <link rel="stylesheet" href="client/css/game.css" />
@@ -21,6 +24,7 @@
       <span class="logo-text">NEON<b>FALL</b></span>
     </a>
     <div class="topbar-right">
+      <button id="install-app" class="btn btn-small" hidden>⬇ 앱 설치</button>
       <span id="online-count" class="online-pill" title="접속자 수">● <span>0</span> online</span>
       <span id="conn-status" class="conn-pill" data-state="offline">OFFLINE</span>
       <div id="user-box"></div>

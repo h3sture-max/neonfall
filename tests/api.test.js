@@ -200,3 +200,28 @@ describe('transport hardening', () => {
     expect(ok.status).toBe(200);
   });
 });
+
+describe('installable app (PWA)', () => {
+  it('serves a valid manifest with installable icons', async () => {
+    const res = await fetch(`${base}/manifest.webmanifest`);
+    expect(res.headers.get('content-type')).toContain('application/manifest+json');
+    const m = await res.json();
+    expect(m.display).toBe('standalone');
+    expect(m.start_url).toBe('./');
+    const sizes = m.icons.map((i) => i.sizes);
+    expect(sizes).toContain('192x192');
+    expect(sizes).toContain('512x512');
+    for (const i of m.icons) expect((await fetch(`${base}/${i.src}`)).status).toBe(200);
+  });
+
+  it('serves an uncached service worker that never touches the API or the socket', async () => {
+    const res = await fetch(`${base}/sw.js`);
+    expect(res.headers.get('cache-control')).toBe('no-cache');
+    const src = await res.text();
+    expect(src).toContain('client/js/main.js');
+    expect(src).toContain('(api|socket\\.io|healthz)');
+    // every precached file must exist, or the worker would fail to install
+    const list = JSON.parse(src.match(/const PRECACHE = (\[.*\]);/)[1]);
+    for (const f of list) expect((await fetch(new URL(f, `${base}/`))).status, f).toBe(200);
+  });
+});

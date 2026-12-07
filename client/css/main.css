@@ -1,4 +1,5 @@
 /* ===== Base / design tokens ===== */
+[hidden] { display: none !important; }
 :root {
   --bg: #0a0d16;
   --bg-2: #10141f;

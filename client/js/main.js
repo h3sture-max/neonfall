@@ -17,9 +17,11 @@ import { renderProfile, initFriendNotifications } from './ui/profile.js';
 import { initLeaderboard, renderLeaderboard } from './ui/leaderboard.js';
 import { CONFIG } from './config.js';
 import { initOfflineMode, ONLINE_SCREENS, showOnlineOnly } from './ui/offline.js';
+import { initPwa } from './utils/pwa.js';
 
 applyVisuals();
 onSettingsChange(applyVisuals);
+initPwa();
 
 // ---------- online versus lifecycle ----------
 let versus = null;

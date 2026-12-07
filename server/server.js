@@ -15,6 +15,7 @@ import { RoomManager } from './roomManager.js';
 import { Matchmaker } from './matchmaking.js';
 import { setupSockets } from './sockets.js';
 import { prisma, recordMatch, getActiveSeason, disconnectDb } from './database.js';
+import { manifest, serviceWorker } from './pwa.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PROD = process.env.NODE_ENV === 'production';
@@ -115,6 +116,14 @@ export async function createServer({ port = Number(process.env.PORT) || 3000, qu
     } catch {
       res.status(503).json({ ok: false });
     }
+  });
+
+  // installable app (PWA): manifest + service worker at the site root (its scope)
+  let swCache = null;
+  app.get('/manifest.webmanifest', (req, res) => res.type('application/manifest+json').json(manifest()));
+  app.get('/sw.js', (req, res) => {
+    const src = PROD ? (swCache ??= serviceWorker(ROOT)) : serviceWorker(ROOT); // dev: always reflect edited files
+    res.set('Cache-Control', 'no-cache').type('application/javascript').send(src);
   });
 
   // static frontend
