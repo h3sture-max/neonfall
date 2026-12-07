@@ -31,7 +31,7 @@ jobs:
       - name: Build static site
         run: node scripts/build-static.mjs
         env:
-          ONLINE_URL: ${{ vars.ONLINE_URL }}
+          ONLINE_URL: ${{ vars.ONLINE_URL || 'https://neonfall.onrender.com' }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
